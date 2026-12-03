@@ -35,7 +35,8 @@ pacvue-design-rules/
 │   ├── dropdown.md               ← Dropdown menu: 3 trigger types, item states, dividers
 │   ├── date-picker.md            ← Date picker: trigger, panel, day states, range selection
 │   ├── checkbox.md               ← Checkbox: 7 states, table header logic, bulk selection
-│   └── tooltip.md                ← Tooltip: hover/focus trigger, short text only, no actions
+│   ├── tooltip.md                ← Tooltip: hover/focus trigger, short text only, no actions
+│   └── media-placeholder.md      ← Image/video placeholder: S/M/L/XL by short edge, empty / no-video / loading
 │
 └── 04-form-rules/
     └── special-components.md     ← Dynamic lists, OR groups, condition rows, column picker
