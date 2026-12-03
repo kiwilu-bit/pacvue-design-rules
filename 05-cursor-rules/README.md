@@ -15,6 +15,7 @@ These files can be placed in `.cursor/rules/` in any project to have AI agents a
 | `11-筛选栏规范.mdc` | Filter bar spec | On demand |
 | `12-分页器规范.mdc` | Pagination spec | On demand |
 | `14-悬浮提示规范.mdc` | Tooltip interaction & visual spec | On demand |
+| `15-图片展示规范.mdc` | Image / video placeholder (Media Placeholder) spec | On demand |
 | `表单规则/01-定义与对齐.mdc` | Form definitions & alignment | ✅ Always |
 | `表单规则/02-间距规范.mdc` | Form spacing | ✅ Always |
 | `表单规则/03-容器类型.mdc` | Container types | ✅ Always |
