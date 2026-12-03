@@ -1,0 +1,128 @@
+---
+description: Pacvue 悬浮提示（Tooltip）交互与视觉规范——悬停/聚焦触发、移入显示移出消失、仅简短说明无操作。完整说明见 03-components/tooltip.md。
+globs: ["**/*.vue", "**/*.html", "**/*.css"]
+alwaysApply: false
+---
+
+# 14 · 悬浮提示规范（Tooltip）
+
+> 完整规范：`03-components/tooltip.md` · Figma Showcase：`03-components/tooltip-figma.md`
+
+---
+
+## 一、定义
+
+**Tooltip（悬浮提示）** 是附着在某个**触发元素**上的轻量浮层，用于对图标、按钮、字段、表头等做**简短文字说明或补充**。
+
+- **只有文字（+ 可选小图标）**，**不含任何可操作内容**（无按钮、链接、表单、列表）。
+- **不承载复杂文案和业务操作**；需要阅读较长内容或让用户操作时，用 **Popover / Dialog**，不用 Tooltip。
+
+---
+
+## 二、交互规范（必须遵守）
+
+### 2.1 何时弹出
+
+在用户对**触发组件**进行以下交互时，可弹出 Tooltip：
+
+| 触发方式 | 说明 | 是否默认 |
+|----------|------|----------|
+| **鼠标悬停（hover）** | 指针移入触发区域 | **是** — 最主要场景 |
+| **聚焦（focus）** | 键盘 `Tab` 聚焦到可聚焦的触发元素 | **是** — 与 hover 并列，满足无障碍 |
+| **点击（click）** | 点击后显示 | **否** — 仅当 hover/focus 不可用或产品明确要求 |
+
+**默认实现：** `el-tooltip` 使用 `trigger="hover"`（或 hover + 可聚焦子节点），**不要**把普通说明性提示默认改成仅 click。
+
+### 2.2 显示与消失
+
+- **显示：** 鼠标**移入**触发元素，或触发元素**获得焦点**时显示。
+- **消失：** 鼠标**移出**触发元素且移出浮层，或触发元素**失焦**时消失；建议支持 **Esc** 关闭。
+- **标准说明类 Tooltip 不需要**用户再点一次才关闭。
+- **建议延迟：** 显示延迟约 **300ms**（`show-after`），隐藏延迟 **0–100ms**，避免列表/表格上快速划过时闪烁。
+
+### 2.3 内容与能力边界
+
+**允许：**
+
+- 一行或两行以内的简单说明、单位解释、禁用原因简述。
+- 对截断文案、表头 ⓘ、锁图标等的补充说明。
+
+**禁止：**
+
+- 浮层内的按钮、链接、输入框、下拉、多选等**任何操作**。
+- 大段说明、步骤列表、表格、图片、图表。
+- 需要用户阅读很久或完成任务的交互（应改用 Popover / 抽屉 / 对话框）。
+
+### 2.4 触发元素
+
+- 触发范围取**拥有语义的最小热区**（如 18×18 的 ⓘ，而不是整列标题）。
+- **禁用态控件**本身不接 hover；在**锁图标 / 帮助图标**或带 `tabindex="0"` 的包裹层上提供 Tooltip（见输入框只读、表头帮助等规范）。
+- 移动端若 hover 不可用，可评估 click 触发，但仍保持**纯文字、无操作**；优先考虑 Popover。
+
+---
+
+## 三、视觉速查（与 Figma 一致）
+
+| 属性 | 取值 |
+|------|------|
+| Placement | `top`（优先）· `right` · `bottom` · `left` |
+| Theme | `dark`（深底白字）· `light`（白底灰字） |
+| Size `default` | 单行短文案，气泡宽度随内容收缩（**≤ 264px**） |
+| Size `multiline` | 文字区域 **最大宽度 240px**，超出**换行**；**气泡最大宽度 264px** |
+| 字号 | Inter Regular **12px** / 行高 **18px** |
+| 圆角 / 箭头 | 以 Pacvue `悬浮提示` 为准（Placement / Theme）；Size 见 Showcase |
+
+**文案：** 简洁有效，避免冗长赘述；需要长说明用 Popover，不用 Tooltip。
+
+Figma 变量案例见 `- Tooltip` 页 · node `2099:4`（`tooltip-figma.md`）。
+
+---
+
+## 四、Element Plus 实现要点
+
+```vue
+<!-- default: short one-liner -->
+<el-tooltip content="简短说明文字" placement="top" effect="dark" :show-after="300">
+  <span class="tooltip-trigger" tabindex="0" aria-label="说明">…</span>
+</el-tooltip>
+
+<!-- multiline: max-width 240px content, 264px popper -->
+<el-tooltip placement="top" effect="dark" :show-after="300" popper-class="pv-tooltip--multiline">
+  <template #content>
+    <div class="pv-tooltip__content">较长但仍简短的说明，超过 240px 宽时换行</div>
+  </template>
+  <span class="tooltip-trigger" tabindex="0" aria-label="说明">…</span>
+</el-tooltip>
+```
+
+| 项 | 要求 |
+|----|------|
+| `content` / 默认插槽 | 短文案；过长改 Popover |
+| `trigger` | 默认 hover；键盘需可聚焦触发器 |
+| `effect` | `dark` / `light` 与场景一致 |
+| `disabled` | 无文案时不展示 |
+| 宽度 | 多行时内容 `max-width: 240px`；浮层 `max-width: 264px` |
+| 层级 | 高于表格/筛选栏，低于 Modal（见项目 z-index 约定） |
+
+```css
+.pv-tooltip--multiline .pv-tooltip__content {
+  max-width: 240px;
+  white-space: normal;
+  line-height: 18px;
+}
+.el-popper.pv-tooltip--multiline {
+  max-width: 264px;
+}
+```
+
+---
+
+## 五、Do / Don't
+
+| Do | Don't |
+|----|-------|
+| 移入显示、移出消失 | 需要点击关闭的普通提示 |
+| hover + focus 双通道 | 只有 hover、键盘用户看不到 |
+| 一句话说清 | 把 Tooltip 当 Popover 用 |
+| 禁用说明放在锁/帮助图标上 | 绑在 `disabled` 控件本体上 |
+| 复杂交互改 Popover | 在 Tooltip 里放按钮或链接 |
